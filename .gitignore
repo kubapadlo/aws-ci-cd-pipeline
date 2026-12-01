@@ -1,2 +1,30 @@
 notes.md
 spec.md
+
+# Node
+node_modules/
+npm-debug.log*
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfplan
+crash.log
+
+# Secrets / keys
+.env
+.env.*
+*.pem
+*.key
+id_*
+demo-hybrid-cicd*
+*credentials*.csv
+*accessKeys*.csv
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

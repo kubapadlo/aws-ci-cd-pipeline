@@ -1,0 +1,21 @@
+{
+  "name": "aws-deploy-app",
+  "version": "1.0.0",
+  "description": "Demo app for hybrid CI/CD (GitHub Actions + Jenkins + Terraform + AWS)",
+  "main": "index.js",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "start": "node index.js",
+    "test": "node --test",
+    "lint": "eslint ."
+  },
+  "dependencies": {
+    "express": "^5.3.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.16.0",
+    "globals": "^17.15.0"
+  }
+}
