@@ -19,7 +19,7 @@ app.get('/health', (req, res) => {
 if (require.main === module) {
   const port = Number(process.env.PORT) || 3000;
   app.listen(port, () => {
-    console.log(`${name} listening on port ${port}`);
+    console.log(`${name} listening on port ${port}!`);
   });
 }
 
