@@ -1,5 +1,5 @@
 // Pipeline CD: Checkout -> Build & Push -> Terraform Apply -> Wait & Deploy -> Smoke Test
-// post: terraform destroy 
+// post: terraform destroy, chyba DESTROY_ON_FAILURE=false lub KEEP_ON_SUCCESS=true - wtedy EC2 zostaje do auto-shutdown po 30 min
 //
 // Wymagane w Jenkinsie:
 //   Credentials:  aws-jenkins-ci (Access Key ID / Secret)
@@ -28,6 +28,11 @@ pipeline {
       name: 'DESTROY_ON_FAILURE',
       defaultValue: true,
       description: 'Odznacz przy recznym uruchomieniu, aby po NIEUDANYM buildzie zostawic EC2 do debugowania.'
+    )
+    booleanParam(
+      name: 'KEEP_ON_SUCCESS',
+      defaultValue: false,
+      description: 'Zaznacz przy recznym uruchomieniu, aby po UDANYM smoke tescie zostawic dzialajaca EC2 (np. do pokazania). Maszyna i tak wylaczy sie sama 30 min po starcie.'
     )
   }
 
@@ -136,10 +141,14 @@ pipeline {
     // "always" obejmuje tez ABORTED i TIMEOUT buildy.
     always {
       script {
-        boolean keepForDebug = currentBuild.currentResult == 'FAILURE' && params.DESTROY_ON_FAILURE == false
-        if (keepForDebug) {
-          echo "DESTROY_ON_FAILURE=false -> infrastruktura ZOSTAJE (EC2: ${env.EC2_IP ?: 'n/d'}). " +
-               'Wylacz job (Disable Project) na czas debugowania. Maszyna sama zniknie po 60 min.'
+        String result = currentBuild.currentResult
+        boolean keepForDebug = result == 'FAILURE' && params.DESTROY_ON_FAILURE == false
+        boolean keepOnSuccess = result == 'SUCCESS' && params.KEEP_ON_SUCCESS == true
+        if (keepForDebug || keepOnSuccess) {
+          String reason = keepForDebug ? 'DESTROY_ON_FAILURE=false' : 'KEEP_ON_SUCCESS=true'
+          echo "${reason} -> infrastruktura ZOSTAJE: http://${env.EC2_IP ?: 'n/d'}/ . " +
+               'Wylacz job (Disable Project), aby Poll SCM jej nie zniszczyl. ' +
+               'Maszyna sama sie usunie 30 min po starcie; SG i key pair posprzata kolejny build.'
         } else {
           terraformDestroy()
         }
@@ -174,7 +183,7 @@ def withAwsCredentials(Closure body) {
 
 def terraformDestroy() {
   if (!fileExists('infra/main.tf') || !env.TF_STATE_BUCKET) {
-    echo 'Brak checkoutu lub TF_STATE_BUCKET - pomijam terraform destroy (bezpiecznik: shutdown po 60 min).'
+    echo 'Brak checkoutu lub TF_STATE_BUCKET - pomijam terraform destroy (bezpiecznik: shutdown po 30 min).'
     return
   }
   writeTfvars()

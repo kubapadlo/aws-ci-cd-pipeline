@@ -1,8 +1,8 @@
 #!/bin/bash
 set -euxo pipefail
 
-# Budzik bezpieczeństwa - po godzinie maszyna ZAWSZE się wyłączy
-shutdown -h +60
+# Budzik bezpieczeństwa - 30 min po starcie maszyna ZAWSZE się wyłączy
+shutdown -h +30
 
 # Pobranie dockera
 dnf install -y docker
