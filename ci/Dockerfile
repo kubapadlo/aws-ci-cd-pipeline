@@ -8,7 +8,7 @@ USER root
 
 # basic tools
 RUN apt-get update \
- && apt-get install -y --no-install-recommends ca-certificates curl jq openssh-client unzip \
+ && apt-get install -y --no-install-recommends ca-certificates curl jq openssh-client \
  && rm -rf /var/lib/apt/lists/*
 
 # Docker CLI
@@ -17,12 +17,6 @@ COPY --from=docker:cli /usr/local/libexec/docker/cli-plugins/docker-buildx /usr/
 
 # Terraform 
 COPY --from=hashicorp/terraform:1.17.2 /bin/terraform /usr/local/bin/terraform
-
-# AWS CLI
-RUN curl -fsSLo /tmp/awscliv2.zip https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip \
- && unzip -q /tmp/awscliv2.zip -d /tmp \
- && /tmp/aws/install \
- && rm -rf /tmp/aws /tmp/awscliv2.zip
 
 # -------------------------------------------
 
