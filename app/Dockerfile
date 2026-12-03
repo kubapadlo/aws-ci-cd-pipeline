@@ -1,11 +1,17 @@
-FROM node:20-alpine
+FROM node:24-alpine
 
 LABEL org.opencontainers.image.source=https://github.com/kubapadlo/aws-deploy
 
 WORKDIR /app
 
+# Aktualizacja pakietow systemowych do najnowszych wersj
+RUN apk upgrade --no-cache
+
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev && npm cache clean --force
+
+# npm, yarn i corepack sa potrzebne tylko do instalacji zaleznosci
+RUN rm -rf /usr/local/lib/node_modules /usr/local/bin/npm 
 
 COPY index.js ./
 
