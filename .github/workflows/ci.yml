@@ -29,3 +29,22 @@ jobs:
       - run: npm run lint
 
       - run: npm test
+
+  image-scan:
+    name: image-scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # build tylko zeby sprawdzic czy Dockerfile w ogole sie buduje
+      - name: Build image
+        run: docker build -t aws-deploy:ci .
+
+      - name: Trivy image scan
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
+        with:
+          image-ref: aws-deploy:ci
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true   # pomija podatnosci bez dostepnej poprawki
+          exit-code: '1'         # HIGH/CRITICAL z poprawka = czerwone CI
+          vuln-type: os,library
