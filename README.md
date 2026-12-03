@@ -2,7 +2,7 @@
 
 ## Opis
 
-Demo pipeline'u CI/CD dla prostego API w Express. GitHub Actions sprawdza każdy PR (lint i testy). Jenkins po zmianie na `main` buduje obraz Dockera, wypycha go do GHCR, stawia EC2 przez Terraform, wdraża na niej kontener, robi smoke test i sprząta infrastrukturę.
+Demo pipeline'u CI/CD dla prostego API w Express. GitHub Actions sprawdza każdy PR (lint, testy, build obrazu i skan Trivy). Jenkins po zmianie na `main` buduje obraz Dockera, wypycha go do GHCR, stawia EC2 przez Terraform, wdraża na niej kontener, robi smoke test i sprząta infrastrukturę.
 
 API:
 
@@ -15,14 +15,17 @@ API:
 
 - **Aplikacja:** Node.js, Express 
 - **Konteneryzacja:** Docker, rejestr GHCR
-- **CI:** GitHub Actions
+- **CI:** GitHub Actions, Trivy
 - **CD:** Jenkins, Terraformem
 - **IaC:** Terraform ze stanem w S3 (z lockfile)
 - **Chmura:** AWS EC2 `t3.micro`, Amazon Linux 2023
 
 ## Flow CI/CD
 
-**CI (GitHub Actions, przy PR do `main`):** `npm ci` → `npm run lint` → `npm test`
+**CI (GitHub Actions, przy PR do `main`), dwa równoległe joby:**
+
+- `lint-and-test`: `npm ci` → `npm run lint` → `npm test`
+- `image-scan`: buduje obraz Dockera, żeby wykryć zepsuty `Dockerfile` jeszcze w PR-ze, a nie dopiero na `main`, a potem skanuje go Trivym pod kątem podatności w pakietach systemowych i zależnościach.
 
 **CD (Jenkins, Poll SCM co 2 min - Jenkins działa tylko lokalnie wiec webhook nie zadziała):**
 
